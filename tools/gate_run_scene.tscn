@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/gate_run.gd" id="1_gate_run"]
+
+[node name="GateRun" type="Node"]
+script = ExtResource("1_gate_run")

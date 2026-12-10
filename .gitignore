@@ -1,0 +1,28 @@
+# Godot 缓存与临时文件
+.godot/
+.tmp_assets/
+*.tmp
+*.log
+tools/preview_*.png
+tools/preview_*.png.import
+docs/screenshots/*.import
+
+# 导出产物（APK 与签名信息不要入库）
+export/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+
+# 本地签名配置由开发者自行填写，见 README「导出 APK」
+android/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地环境
+.env
+.env.local
