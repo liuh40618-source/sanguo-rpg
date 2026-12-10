@@ -82,7 +82,7 @@ GBA 像素风回合制 RPG，两章完整闭环：
 - **赤壁**：曹操。军师**诸葛亮**，计谋为借东风 / 火烧连环 / 连环计；两人两回合解锁「总攻」。
 - **军师关系**：0–100，随存档保存。计谋效果按关系值放大（0→1.0 倍，100→1.5 倍），每关胜利提升对应军师关系。关系值显示在战场粮兵条上。
 - 关卡配置与计谋表在 `scripts/db.gd` 的 `ROMANCE_STAGES` / `ROMANCE_TACTICS` / `ADVISORS`；战斗按 `opts.stage` 载入，暂停菜单入口在 `scripts/ui.gd` 的 `_romance_stages()`。
-- 验证：`tools/romance_stages_verify.gd` 检查三关配置、文本、军师关系存档、计谋加成与决战解锁；截图见 `shots/32_stage_select.png` ~ `35_chibi_tactic.png`。
+- 验证：`tools/romance_stages_verify.gd` 检查三关配置、文本、军师关系存档、计谋加成与决战解锁；截图见 `docs/screenshots/32_stage_select.png` ~ `35_chibi_tactic.png`。
 
 ## 地图与章节
 - 四张地图全面扩大：桃园村 40×30、黄巾野 52×40、黄巾大营 36×30、盟军大营 40×30（原为 28×20 / 36×26 / 24×20 / 26×18）。
