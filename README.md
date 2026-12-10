@@ -8,7 +8,22 @@ GBA 像素风回合制 RPG，两章完整闭环：
 2. 按 F5 运行。内部分辨率 320x180，窗口 1280x720（整数缩放）。
 
 ## 截图
-精选截图在 `docs/screenshots/`：标题、村庄、普通战斗、虎牢关演义战、演义关选择、赤壁计谋。
+19 张真渲染截图在 `docs/screenshots/`，覆盖标题、探索、战斗、治政、粮道、剧情、关东门与演义关。
+
+| 标题 | 桃园村 | 普通战斗 |
+|---|---|---|
+| ![标题](docs/screenshots/01_title.png) | ![桃园村](docs/screenshots/02_village.png) | ![普通战斗](docs/screenshots/03_battle.png) |
+
+| 治政面板 | 粮道护送 | 关东门 |
+|---|---|---|
+| ![治政](docs/screenshots/14_econ_panel.png) | ![粮道](docs/screenshots/15_convoy_panel.png) | ![关东门](docs/screenshots/18_chapter_gate.png) |
+
+| 虎牢关指令 | 演义关选择 | 赤壁计谋 |
+|---|---|---|
+| ![虎牢关](docs/screenshots/29_romance_command.png) | ![选关](docs/screenshots/32_stage_select.png) | ![赤壁计谋](docs/screenshots/35_chibi_tactic.png) |
+
+## 安装 APK
+现成的 v1.7.0 安装包在 [`releases/sanguo-rpg-v1.7.0.apk`](releases/sanguo-rpg-v1.7.0.apk)，版本信息与 SHA-256 见 [`releases/README.md`](releases/README.md)。Android 7.0 起可安装，支持 arm64-v8a 与 armeabi-v7a。
 
 ## 导出 APK
 `export_presets.cfg` 已配置 Android 预设（包名 `com.workbuddy.sanguo`，双 ABI，minSdk 24），但**不含签名 keystore 与密码**。本地导出前先在 Godot 的导出预设里填入自己的 keystore 路径、别名与密码，或使用调试导出。APK 与 `.keystore` 均被 `.gitignore` 排除，不要提交。

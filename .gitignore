@@ -10,6 +10,7 @@ docs/screenshots/*.import
 # 导出产物（APK 与签名信息不要入库）
 export/
 *.apk
+!releases/*.apk
 *.aab
 *.idsig
 *.keystore
