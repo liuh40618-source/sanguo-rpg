@@ -5,17 +5,21 @@ extends CanvasLayer
 
 const SW := 320
 const SH := 180
-const ENEMY_FEET := Vector2(236, 96)
-const PLAYER_FEET := Vector2(76, 126)
+const ENEMY_FEET := Vector2(250, 88)
+const PLAYER_FEET := Vector2(130, 126)
 
 var root: Control
 var enemy_sprite: Sprite2D
 var player_sprite: Sprite2D
 var msg_label: Label
 var cmd_box: Control
+var battle_header: Label
 var e_name: Label
+var e_tag: Label
+var e_hp: Label
 var e_bar: Control
 var p_name: Label
+var p_tag: Label
 var p_hp: Label
 var p_bar: Control
 var p_exp: Control
@@ -28,6 +32,7 @@ var participated: Dictionary = {}
 var total_gold: int = 0
 var mob_tex: Texture2D = null
 var anim_t: float = 0.0
+var battle_round: int = 0
 
 # ---- 演义样板战（虎牢关）----
 # 士气条与粮草条挂在战场空处，不挤占下方指令框。
@@ -53,15 +58,28 @@ func _ready() -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var sky := ColorRect.new()
-	sky.color = Color(0.58, 0.78, 0.95)
-	sky.size = Vector2(SW, 70)
-	root.add_child(sky)
-	var hills := ColorRect.new()
-	hills.color = Color(0.35, 0.6, 0.4)
-	hills.position = Vector2(0, 58)
-	hills.size = Vector2(SW, 14)
-	root.add_child(hills)
+	# 暮色战场：三段天幕、远山剪影、草地与站台，替代原来的纯色背景。
+	var sky_top := ColorRect.new()
+	sky_top.color = Color(0.10, 0.14, 0.28)
+	sky_top.size = Vector2(SW, 44)
+	root.add_child(sky_top)
+	var sky_mid := ColorRect.new()
+	sky_mid.color = Color(0.36, 0.29, 0.42)
+	sky_mid.position = Vector2(0, 40)
+	sky_mid.size = Vector2(SW, 26)
+	root.add_child(sky_mid)
+	var sky_low := ColorRect.new()
+	sky_low.color = Color(0.76, 0.44, 0.34)
+	sky_low.position = Vector2(0, 60)
+	sky_low.size = Vector2(SW, 18)
+	root.add_child(sky_low)
+	var sun := ColorRect.new()
+	sun.position = Vector2(246, 18)
+	sun.size = Vector2(22, 12)
+	sun.color = Color(1.0, 0.86, 0.55, 0.9)
+	root.add_child(sun)
+	root.add_child(_ridge([Vector2(0, 66), Vector2(38, 48), Vector2(76, 66), Vector2(118, 44), Vector2(160, 66), Vector2(208, 50), Vector2(260, 66), Vector2(320, 52), Vector2(320, 78), Vector2(0, 78)], Color(0.18, 0.20, 0.30)))
+	root.add_child(_ridge([Vector2(0, 74), Vector2(54, 60), Vector2(108, 74), Vector2(168, 58), Vector2(230, 74), Vector2(286, 62), Vector2(320, 72), Vector2(320, 84), Vector2(0, 84)], Color(0.13, 0.26, 0.25)))
 	var grass := TextureRect.new()
 	var at := AtlasTexture.new()
 	at.atlas = load("res://assets/tiles/floors.png")
@@ -71,8 +89,13 @@ func _ready() -> void:
 	grass.position = Vector2(0, 72)
 	grass.size = Vector2(SW, 60)
 	root.add_child(grass)
-	root.add_child(_platform(Vector2(236, 92), 46, 9))
-	root.add_child(_platform(Vector2(76, 124), 46, 9))
+	var soil := ColorRect.new()
+	soil.position = Vector2(0, 126)
+	soil.size = Vector2(SW, 6)
+	soil.color = Color(0.16, 0.12, 0.10, 0.65)
+	root.add_child(soil)
+	root.add_child(_platform(Vector2(250, 88), 48, 10, Color(0.10, 0.16, 0.12, 0.92)))
+	root.add_child(_platform(Vector2(130, 124), 48, 10, Color(0.10, 0.16, 0.12, 0.92)))
 
 	enemy_sprite = Sprite2D.new()
 	enemy_sprite.centered = false
@@ -83,62 +106,106 @@ func _ready() -> void:
 	player_sprite.region_enabled = true
 	root.add_child(player_sprite)
 
-	# 敌方信息
-	var ep := UI.make_panel(Vector2(6, 6), Vector2(132, 42))
+	# 敌方战报卡：名字、兵种/状态、体力数值与血条。
+	var ep := UI.make_panel(Vector2(6, 6), Vector2(136, 48), Color(0.04, 0.06, 0.12, 0.94))
 	root.add_child(ep)
-	e_name = UI.make_label("", Vector2(6, 2))
+	var e_acc := ColorRect.new()
+	e_acc.size = Vector2(136, 2)
+	e_acc.color = UI.COL_GOLD
+	ep.add_child(e_acc)
+	e_name = UI.make_label("", Vector2(6, 3), 11, Color(1.0, 0.9, 0.65))
 	ep.add_child(e_name)
-	e_bar = UI.make_bar(Vector2(6, 20), 118, 6)
+	e_hp = UI.make_label("", Vector2(88, 4), 9, UI.COL_DIM)
+	ep.add_child(e_hp)
+	e_tag = UI.make_label("", Vector2(6, 16), 9, Color(0.75, 0.82, 0.9))
+	ep.add_child(e_tag)
+	e_bar = UI.make_bar(Vector2(6, 28), 124, 7)
 	ep.add_child(e_bar)
-	# 我方信息
-	var pp := UI.make_panel(Vector2(172, 88), Vector2(144, 42))
+
+	# 我方战报卡：体力、经验双条，演义士气另附。
+	var pp := UI.make_panel(Vector2(168, 84), Vector2(148, 48), Color(0.04, 0.06, 0.12, 0.94))
 	root.add_child(pp)
-	p_name = UI.make_label("", Vector2(6, 1))
+	var p_acc := ColorRect.new()
+	p_acc.size = Vector2(148, 2)
+	p_acc.color = UI.COL_GOLD
+	pp.add_child(p_acc)
+	p_name = UI.make_label("", Vector2(6, 3), 11, Color(1.0, 0.9, 0.65))
 	pp.add_child(p_name)
-	p_hp = UI.make_label("", Vector2(84, 1), 11, UI.COL_DIM)
+	p_hp = UI.make_label("", Vector2(96, 4), 9, UI.COL_DIM)
 	pp.add_child(p_hp)
-	p_bar = UI.make_bar(Vector2(6, 17), 130, 5)
+	p_tag = UI.make_label("", Vector2(6, 15), 9, Color(0.75, 0.82, 0.9))
+	pp.add_child(p_tag)
+	p_bar = UI.make_bar(Vector2(6, 26), 136, 6)
 	pp.add_child(p_bar)
-	p_exp = UI.make_bar(Vector2(6, 24), 130, 3)
+	p_exp = UI.make_bar(Vector2(6, 34), 136, 3)
 	pp.add_child(p_exp)
 	(p_exp.get_node("fill") as ColorRect).color = Color(0.4, 0.6, 1.0)
 
-	# 指令/消息框
-	var cp := UI.make_panel(Vector2(0, 132), Vector2(SW, 48))
+	# 底部指挥台：左侧战报，右侧指令卡区，两区互不遮挡。
+	var cp := UI.make_panel(Vector2(0, 132), Vector2(SW, 48), Color(0.03, 0.05, 0.11, 0.97))
 	root.add_child(cp)
-	msg_label = UI.make_label("", Vector2(10, 6))
-	msg_label.size = Vector2(300, 40)
+	var cp_top := ColorRect.new()
+	cp_top.size = Vector2(SW, 1)
+	cp_top.color = UI.COL_GOLD
+	cp.add_child(cp_top)
+	var lp := UI.make_panel(Vector2(4, 4), Vector2(150, 40), Color(0.06, 0.08, 0.14, 0.95))
+	cp.add_child(lp)
+	# 关卡名与回合数放在战报栏顶部，避免压住敌将立绘。
+	battle_header = UI.make_label("", Vector2(4, 1), 8, UI.COL_GOLD)
+	lp.add_child(battle_header)
+	msg_label = UI.make_label("", Vector2(4, 11), 10, UI.COL_TEXT)
+	msg_label.size = Vector2(142, 27)
 	msg_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	cp.add_child(msg_label)
+	lp.add_child(msg_label)
+	var rp := UI.make_panel(Vector2(158, 4), Vector2(158, 40), Color(0.06, 0.08, 0.14, 0.95))
+	cp.add_child(rp)
 	cmd_box = Control.new()
 	cmd_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cp.add_child(cmd_box)
 
-	# 演义战专用：士气收进双方信息面板，粮草/兵力放战场左侧空处，不压立绘。
-	var ally_lab := UI.make_label("", Vector2(6, 29), 10, UI.COL_GOLD)
-	ally_lab.size = Vector2(132, 10)
-	pp.add_child(ally_lab)
-	var foe_lab := UI.make_label("", Vector2(6, 29), 10, Color(1.0, 0.72, 0.62))
-	foe_lab.size = Vector2(118, 10)
-	ep.add_child(foe_lab)
-	var supply_bg := UI.make_panel(Vector2(4, 80), Vector2(240, 14), Color(0.03, 0.05, 0.10, 0.78))
+	# 演义战专用：左侧窄栏放士气双条与粮草/兵力/决战提示，避开双方立绘。
+	var mb := UI.make_panel(Vector2(4, 56), Vector2(86, 32), Color(0.04, 0.06, 0.12, 0.90))
+	root.add_child(mb)
+	var ally_tag := UI.make_label("我军士气", Vector2(4, 1), 8, UI.COL_GOLD)
+	mb.add_child(ally_tag)
+	var ally_bar := UI.make_bar(Vector2(4, 11), 78, 4)
+	mb.add_child(ally_bar)
+	var foe_tag := UI.make_label("敌军士气", Vector2(4, 16), 8, Color(1.0, 0.72, 0.62))
+	mb.add_child(foe_tag)
+	var foe_bar := UI.make_bar(Vector2(4, 26), 78, 4)
+	mb.add_child(foe_bar)
+	var supply_bg := UI.make_panel(Vector2(4, 88), Vector2(86, 44), Color(0.04, 0.06, 0.12, 0.90))
 	root.add_child(supply_bg)
-	var supply_lab := UI.make_label("", Vector2(2, 0), 10, UI.COL_DIM)
-	supply_lab.size = Vector2(236, 12)
+	var supply_lab := UI.make_label("", Vector2(3, 2), 7, UI.COL_DIM)
+	supply_lab.size = Vector2(80, 40)
+	supply_lab.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	supply_bg.add_child(supply_lab)
-	romance_labels = {"ally": ally_lab, "foe": foe_lab, "supply": supply_lab, "supply_bg": supply_bg}
+	romance_labels = {
+		"ally": ally_tag, "foe": foe_tag, "supply": supply_lab, "supply_bg": supply_bg,
+		"morale_bg": mb, "ally_bar": ally_bar, "foe_bar": foe_bar,
+	}
 	for lab in romance_labels.values():
 		lab.visible = false
 
 
-func _platform(center: Vector2, rx: float, ry: float) -> Polygon2D:
+func _ridge(points: Array, color: Color) -> Polygon2D:
+	var poly := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for v in points:
+		pts.append(v)
+	poly.polygon = pts
+	poly.color = color
+	return poly
+
+
+func _platform(center: Vector2, rx: float, ry: float, color: Color = Color(0.25, 0.5, 0.3, 0.9)) -> Polygon2D:
 	var poly := Polygon2D.new()
 	var pts := PackedVector2Array()
 	for i in 24:
 		var a := TAU * i / 24.0
 		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
 	poly.polygon = pts
-	poly.color = Color(0.25, 0.5, 0.3, 0.9)
+	poly.color = color
 	return poly
 
 
@@ -172,7 +239,8 @@ func _show_enemy(u: Dictionary) -> void:
 		enemy_sprite.offset = Vector2(-16, -32)
 		enemy_sprite.set_meta("mob", true)
 		enemy_sprite.flip_h = true
-		sc = float(d2["scale"])
+		# 战场高度只有 132px，限制怪物放大倍数，避免头顶被屏幕裁掉。
+		sc = minf(float(d2["scale"]), 2.6)
 	enemy_sprite.scale = Vector2(sc, sc)
 	enemy_sprite.position = ENEMY_FEET
 	enemy_sprite.modulate = Color(1, 1, 1, 1)
@@ -204,16 +272,26 @@ func _refresh_boxes(animate: bool = true) -> void:
 	var e := _enemy()
 	var e_st: Dictionary = e.get("status", {})
 	var e_poison: int = int(e_st.get("poison", 0))
-	e_name.text = "%s  Lv%d  [%s]%s" % [e["name"], e["level"], e["type"], " [毒]" if e_poison > 0 else ""]
+	e_name.text = " %s Lv%d" % [e["name"], e["level"]]
+	e_tag.text = " [%s]%s" % [e["type"], "  中毒" if e_poison > 0 else ""]
+	e_hp.text = " %d/%d" % [e["hp"], e["maxhp"]]
 	_set_bar(e_bar, float(e["hp"]) / float(e["maxhp"]), animate)
 	var p := _player()
 	var p_st: Dictionary = p.get("status", {})
 	var p_poison: int = int(p_st.get("poison", 0))
-	p_name.text = "%s Lv%d [%s]%s" % [p["name"], p["level"], p["type"], " [毒]" if p_poison > 0 else ""]
-	p_hp.text = "%d/%d" % [p["hp"], p["maxhp"]]
-	p_hp.position.x = 100
+	p_name.text = " %s Lv%d" % [p["name"], p["level"]]
+	p_tag.text = " [%s]%s" % [p["type"], "  中毒" if p_poison > 0 else ""]
+	p_hp.text = " %d/%d" % [p["hp"], p["maxhp"]]
 	_set_bar(p_bar, float(p["hp"]) / float(p["maxhp"]), animate)
 	UI.set_bar(p_exp, float(p["exp"]) / float(DB.exp_need(int(p["level"]))))
+
+
+func _refresh_header() -> void:
+	var title: String = String(opts.get("title", "遭遇"))
+	if romance:
+		title = String(DB.ROMANCE_STAGES[romance_stage].get("name", "演义战"))
+	var rnd: int = romance_round + 1 if romance else battle_round + 1
+	battle_header.text = " %s  ·  第%d回合" % [title, rnd]
 
 
 func _set_bar(bar: Control, ratio: float, animate: bool) -> void:
@@ -234,22 +312,30 @@ func _refresh_romance() -> void:
 	var al: Label = romance_labels["ally"]
 	var fl: Label = romance_labels["foe"]
 	var sl: Label = romance_labels["supply"]
-	al.text = "我军士气 %d/100" % ally_morale
+	al.text = " 我军士气 %d" % ally_morale
 	al.add_theme_color_override("font_color", UI.COL_GOLD if ally_morale >= 35 else Color(1.0, 0.4, 0.35))
 	var foe_name: String = "敌军"
 	if not enemies.is_empty():
 		foe_name = String(_enemy()["name"])
-	fl.text = "%s军士气 %d/100" % [foe_name, foe_morale]
+	fl.text = " %s军士气 %d" % [foe_name, foe_morale]
 	fl.add_theme_color_override("font_color", Color(1.0, 0.72, 0.62) if foe_morale >= 35 else Color(0.55, 0.95, 0.6))
 	var stage: Dictionary = DB.ROMANCE_STAGES.get(romance_stage, DB.ROMANCE_STAGES["hulao"])
 	var finale: String = String(stage.get("finale", "合围"))
 	var rel_txt: String = ""
 	if romance_advisor != "":
-		rel_txt = "　%s关系%d" % [DB.ADVISORS.get(romance_advisor, "军师"), romance_relation]
-	sl.text = "粮 %d　兵 %d　%s%s" % [
+		rel_txt = " %s关系%d" % [String(DB.ADVISORS.get(romance_advisor, "军师")), romance_relation]
+	var txt: String = " 粮 %d  兵 %d\n %s·%s" % [
 		int(Game.econ.get("food", 0)), int(Game.econ.get("troops", 0)),
-		finale + ("·就绪" if siege_ready else "·未成"), rel_txt]
-	sl.size.x = 230
+		finale, "就绪" if siege_ready else "未成"]
+	if rel_txt != "":
+		txt += "\n" + rel_txt
+	sl.text = txt
+	var ab: Control = romance_labels["ally_bar"]
+	var fb: Control = romance_labels["foe_bar"]
+	UI.set_bar(ab, float(ally_morale) / 100.0)
+	UI.set_bar(fb, float(foe_morale) / 100.0)
+	(ab.get_node("fill") as ColorRect).color = Color(1.0, 0.82, 0.35)
+	(fb.get_node("fill") as ColorRect).color = Color(0.95, 0.45, 0.42)
 	for lab in romance_labels.values():
 		lab.visible = true
 
@@ -279,7 +365,7 @@ func _update_siege() -> void:
 func _msg(text: String, secs: float = 1.0) -> void:
 	_clear_cmd()
 	msg_label.visible = true
-	msg_label.text = text
+	msg_label.text = " " + text
 	var t := 0.0
 	await get_tree().process_frame
 	while t < secs:
@@ -299,16 +385,45 @@ func _clear_cmd() -> void:
 		c.queue_free()
 
 
+func _style_cards(cards: Array, selected: int) -> void:
+	for i in cards.size():
+		var card: Panel = cards[i]
+		var on: bool = i == selected
+		var bg: Color = Color(0.20, 0.17, 0.09, 0.98) if on else Color(0.05, 0.07, 0.13, 0.95)
+		var border: Color = UI.COL_GOLD if on else Color(0.32, 0.36, 0.46)
+		card.add_theme_stylebox_override("panel", UI.panel_style(bg, border))
+
+
 func _grid(labels: Array, cols: int, origin: Vector2, cell: Vector2, cancel_ok: bool, on_move: Callable = Callable()) -> int:
 	_clear_cmd()
-	var n := labels.size()
-	var cursor := UI.make_label("▶", Vector2.ZERO, 10, UI.COL_GOLD)
-	cmd_box.add_child(cursor)
+	var n: int = labels.size()
+	var rows: int = maxi(1, ceili(float(n) / float(cols)))
+	# 指令区可用高度固定，按行数压缩卡距，避免最后一排掉出屏幕。
+	var avail: float = 44.0 - origin.y
+	var spacing: float = minf(cell.y, avail / float(rows))
+	if spacing < 11.0:
+		spacing = 11.0
+	var card_h: float = spacing - 2.0
+	var fs: int = 11
+	if cols >= 3:
+		fs = 9
+	elif spacing < 16.0:
+		fs = 8
+	elif spacing < 19.0:
+		fs = 9
+	var cards: Array = []
 	for i in n:
-		var pos := origin + Vector2((i % cols) * cell.x, floori(i / float(cols)) * cell.y)
-		cmd_box.add_child(UI.make_label(str(labels[i]), pos + Vector2(10, 0)))
+		var pos: Vector2 = origin + Vector2((i % cols) * cell.x, floori(i / float(cols)) * spacing)
+		var card := Panel.new()
+		card.position = pos
+		card.size = Vector2(cell.x - 4.0, card_h)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cmd_box.add_child(card)
+		cards.append(card)
+		var lab := UI.make_label(" " + str(labels[i]), pos + Vector2(7, 0), fs, UI.COL_TEXT)
+		cmd_box.add_child(lab)
 	var idx := 0
-	cursor.position = origin + Vector2(0, 2)
+	_style_cards(cards, idx)
 	if on_move.is_valid():
 		on_move.call(idx)
 	var result := -2
@@ -339,7 +454,7 @@ func _grid(labels: Array, cols: int, origin: Vector2, cell: Vector2, cancel_ok: 
 		elif Input.is_action_just_pressed("cancel") and cancel_ok:
 			result = -1
 		if moved:
-			cursor.position = origin + Vector2((idx % cols) * cell.x, floori(idx / float(cols)) * cell.y + 2)
+			_style_cards(cards, idx)
 			if on_move.is_valid():
 				on_move.call(idx)
 	Game.clear_nav()
@@ -352,6 +467,7 @@ func run(foes: Array, options: Dictionary) -> String:
 	opts = options
 	e_i = 0
 	total_gold = 0
+	battle_round = 0
 	romance = String(opts.get("mode", "")) == "romance"
 	if romance:
 		romance_stage = String(opts.get("stage", "hulao"))
@@ -379,6 +495,7 @@ func run(foes: Array, options: Dictionary) -> String:
 	_show_enemy(_enemy())
 	_show_player(_player())
 	_refresh_boxes(false)
+	_refresh_header()
 	_clear_cmd()
 	msg_label.text = ""
 	await Game.ui.fade_to(0.0, 0.25)
@@ -421,8 +538,8 @@ func _player_choose() -> Dictionary:
 		return await _romance_choose()
 	while true:
 		msg_label.visible = true
-		msg_label.text = "%s 要怎么做？" % _player()["name"]
-		var main_pick: int = await _grid(["战斗", "队伍", "道具", "撤退"], 2, Vector2(178, 8), Vector2(66, 18), false)
+		msg_label.text = " %s 要怎么做？" % _player()["name"]
+		var main_pick: int = await _grid(["战斗", "队伍", "道具", "撤退"], 2, Vector2(162, 6), Vector2(76, 20), false)
 		msg_label.visible = true
 		match main_pick:
 			0:
@@ -448,11 +565,11 @@ func _player_choose() -> Dictionary:
 func _romance_choose() -> Dictionary:
 	while true:
 		msg_label.visible = true
-		msg_label.text = "%s 要怎么做？" % _player()["name"]
+		msg_label.text = " %s 要怎么做？" % _player()["name"]
 		var stage: Dictionary = DB.ROMANCE_STAGES.get(romance_stage, DB.ROMANCE_STAGES["hulao"])
 		var finale: String = String(stage.get("finale", "合围"))
 		var labels: Array = ["挑战", "计谋", "鼓舞", finale if siege_ready else "暂退"]
-		var pick: int = await _grid(labels, 2, Vector2(178, 8), Vector2(66, 18), false)
+		var pick: int = await _grid(labels, 2, Vector2(162, 6), Vector2(76, 20), false)
 		msg_label.visible = true
 		match pick:
 			0:
@@ -479,15 +596,14 @@ func _choose_tactic() -> Dictionary:
 	var ids: Array = stage.get("tactics", [])
 	var names: Array = []
 	for id in ids:
-		names.append("%s（粮%d）" % [
-			String(DB.ROMANCE_TACTICS[id]["name"]),
-			int(Econ.ROMANCE_TACTIC_FOOD[id])])
-	var detail := UI.make_label("", Vector2(216, 8), 11, UI.COL_DIM)
-	detail.size = Vector2(98, 34)
+		names.append(String(DB.ROMANCE_TACTICS[id]["name"]))
+	var detail := UI.make_label("", Vector2(8, 6), 7, UI.COL_DIM)
+	detail.size = Vector2(136, 34)
 	detail.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	var on_move := func(i: int) -> void:
 		var key: String = "romance_tactic_" + String(ids[i])
-		detail.text = String(DB.TEXT[key][0]) if DB.TEXT.has(key) else ""
+		var desc: String = String(DB.TEXT[key][0]) if DB.TEXT.has(key) else ""
+		detail.text = " %s\n 耗粮 %d" % [desc, int(Econ.ROMANCE_TACTIC_FOOD[ids[i]])]
 	var pick: int = await _grid_with_detail(names, detail, on_move)
 	if pick < 0:
 		return {}
@@ -584,11 +700,11 @@ func _choose_skill() -> Dictionary:
 	var names: Array = []
 	for s in u["skills"]:
 		names.append(DB.SKILLS[s["id"]]["name"])
-	var detail := UI.make_label("", Vector2(216, 8), 11, UI.COL_DIM)
-	detail.size = Vector2(98, 34)
+	var detail := UI.make_label("", Vector2(10, 6), 8, UI.COL_DIM)
+	detail.size = Vector2(110, 34)
 	detail.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	var icon_box := TextureRect.new()
-	icon_box.position = Vector2(196, 10)
+	icon_box.position = Vector2(124, 9)
 	icon_box.size = Vector2(16, 16)
 	icon_box.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon_box.stretch_mode = TextureRect.STRETCH_SCALE
@@ -602,7 +718,7 @@ func _choose_skill() -> Dictionary:
 			kind_txt = "威力%d%s" % [int(sk["power"]), "·毒" if sk["kind"] == "dmg_poison" else ""]
 		else:
 			kind_txt = {"heal": "回复", "buff": "强化", "debuff": "削弱"}[sk["kind"]]
-		detail.text = "[%s] %s\n次数 %d/%d" % [sk["type"], kind_txt, s["pp"], sk["pp"]]
+		detail.text = " [%s] %s\n 次数 %d/%d" % [sk["type"], kind_txt, s["pp"], sk["pp"]]
 		icon_box.texture = Icons.skill_tex(String(s["id"]))
 		icon_box.visible = icon_box.texture != null
 	var pick: int = await _grid_with_detail(names, detail, on_move, icon_box)
@@ -616,15 +732,17 @@ func _choose_skill() -> Dictionary:
 
 
 func _grid_with_detail(names: Array, detail: Label, on_move: Callable, icon: Control = null) -> int:
-	# 先放好详情标签，再进入网格选择（网格会清空 cmd_box，所以详情挂在 cmd_box 之外）
+	# 详情占用左侧战报栏，先隐藏关卡标题，避免文字叠在一起。
+	battle_header.visible = false
 	var holder: Control = cmd_box.get_parent()
 	holder.add_child(detail)
 	if icon != null:
 		holder.add_child(icon)
-	var pick: int = await _grid(names, 2, Vector2(8, 8), Vector2(86, 18), true, on_move)
+	var pick: int = await _grid(names, 2, Vector2(162, 6), Vector2(76, 20), true, on_move)
 	detail.queue_free()
 	if icon != null:
 		icon.queue_free()
+	battle_header.visible = true
 	return pick
 
 
@@ -634,10 +752,10 @@ func _choose_switch(cancel_ok: bool) -> int:
 	var opts_list: Array = []
 	for i in Game.party.size():
 		var u: Dictionary = Game.party[i]
-		var tag := "" if int(u["hp"]) > 0 else "(倒下)"
+		var tag: String = "" if int(u["hp"]) > 0 else "·倒"
 		opts_list.append("%s%s" % [u["name"], tag])
 	while true:
-		var pick: int = await _grid(opts_list, 3, Vector2(8, 8), Vector2(100, 18), cancel_ok)
+		var pick: int = await _grid(opts_list, 3, Vector2(162, 16), Vector2(52, 20), cancel_ok)
 		if pick < 0:
 			return -1
 		if int(Game.party[pick]["hp"]) <= 0:
@@ -664,16 +782,17 @@ func _choose_item() -> Dictionary:
 		await _msg("没有可以在战斗中使用的道具。", 0.9)
 		return {}
 	msg_label.visible = false
-	var pick: int = await _grid(names, 2, Vector2(8, 8), Vector2(100, 18), true)
+	var pick: int = await _grid(names, 2, Vector2(162, 6), Vector2(76, 20), true)
 	if pick < 0:
 		return {}
 	var item_id: String = ids[pick]
 	# 选择对象
 	var labels: Array = []
 	for u in Game.party:
-		labels.append("%s %d/%d" % [u["name"], u["hp"], u["maxhp"]])
+		var tag: String = "·倒" if int(u["hp"]) <= 0 else ""
+		labels.append("%s%s" % [u["name"], tag])
 	while true:
-		var who: int = await _grid(labels, 3, Vector2(8, 8), Vector2(100, 18), true)
+		var who: int = await _grid(labels, 3, Vector2(162, 16), Vector2(52, 20), true)
 		if who < 0:
 			return {}
 		if Game.can_use_item(item_id, Game.party[who]):
@@ -690,8 +809,11 @@ func _resolve_turn(act: Dictionary) -> String:
 	var e_idx := e_i
 	var e_entry := _enemy_choose(e_unit)
 	var p_first := true
+	battle_round += 1
+	_refresh_header()
 	if romance:
 		romance_round += 1
+		_refresh_header()
 		# 计谋与合围是主动发难，先手；士气崩了则敌军抢先。
 		p_first = act["kind"] in ["tactic", "siege"] or ally_morale >= 35
 	if act["kind"] == "skill" or act["kind"] == "duel":

@@ -1,5 +1,20 @@
 # 安装包
 
+## v2.1.0（versionCode 31）
+
+文件：`sanguo-rpg-v2.1.0.apk`
+
+- 包名：`com.liuh40618.taoyuanjieyi`
+- 应用名：三国结义
+- 版本：2.1.0 / versionCode 31
+- minSdk：24（Android 7.0）
+- targetSdk：35
+- ABI：`arm64-v8a`、`armeabi-v7a`
+- 大小：52,616,853 字节
+- SHA-256：`eade639d35e7e8772bba233275ef5c4ef6c35737cbb8a1f13ff77e93a9d95593`
+
+v2.1.0 恢复 RPG 主流程：走格子探索、NPC 对话、随机遇敌与玩家可操作回合战斗；治政、粮道、章节门控与演义关保留为叠加层。战斗界面重做为暮色战场、敌我战报卡、指令卡与战报栏。
+
 ## v1.7.0（versionCode 21）
 
 文件：`sanguo-rpg-v1.7.0.apk`

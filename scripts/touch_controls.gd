@@ -161,6 +161,21 @@ func _set_button_pressed(action: String, on: bool) -> void:
 	panel.add_theme_stylebox_override("panel", sb)
 
 
+## 模式切换：纯策略界面只需要 A/B，不再显示十字移动键。
+func set_mode(mode: String) -> void:
+	if not enabled:
+		return
+	var show_dpad: bool = mode != "ab"
+	for action in ["up", "down", "left", "right"]:
+		var p: Panel = button_panels.get(action, null)
+		if p != null:
+			p.visible = show_dpad
+	for action in ["confirm", "cancel"]:
+		var p2: Panel = button_panels.get(action, null)
+		if p2 != null:
+			p2.visible = true
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED and enabled:
 		for action in held.keys():

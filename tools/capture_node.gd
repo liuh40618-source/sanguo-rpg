@@ -17,6 +17,8 @@ func _ready() -> void:
 			break
 	await get_tree().create_timer(1.0).timeout
 	Game.ui.fade_rect.color = Color(0, 0, 0, 0)
+	_remove_title_choice_panel()
+	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	_save("01_title.png")
 
@@ -61,16 +63,23 @@ func _ready() -> void:
 	Game.battle.enemies = [foe]
 	Game.battle.e_i = 0
 	Game.battle.p_i = 0
-	Game.battle.opts = {"wild": true}
+	Game.battle.opts = {"wild": true, "title": "黄巾贼"}
+	Game.battle.battle_round = 0
+	Game.battle.romance = false
+	for lab in Game.battle.romance_labels.values():
+		lab.visible = false
 	Game.battle.root.visible = true
 	Game.busy = true
 	Game.battle._show_enemy(foe)
 	Game.battle._show_player(Game.party[0])
 	Game.battle._refresh_boxes(false)
-	Game.battle.msg_label.text = "野外遭遇了 %s！" % foe["name"]
-	await get_tree().process_frame
+	Game.battle._refresh_header()
+	Game.battle.msg_label.text = " 野外遭遇了 %s！" % foe["name"]
+	Game.battle._grid(["战斗", "队伍", "道具", "撤退"], 2, Vector2(162, 6), Vector2(76, 20), false)
+	await get_tree().create_timer(0.25).timeout
 	await RenderingServer.frame_post_draw
 	_save("03_battle.png")
+	Game.battle._clear_cmd()
 
 	# 中毒状态在战斗 HUD 上的可读性。
 	Game.party = [DB.make_unit("liubei", 9, true)]
@@ -80,13 +89,17 @@ func _ready() -> void:
 	Game.battle.e_i = 0
 	Game.battle.p_i = 0
 	Game.battle.opts = {"trainer": true, "title": "吕布"}
+	Game.battle.battle_round = 0
 	Game.battle._show_enemy(boss)
 	Game.battle._show_player(Game.party[0])
 	Game.battle._refresh_boxes(false)
-	Game.battle.msg_label.text = "吕布中毒了！剩余 3 回合。"
-	await get_tree().process_frame
+	Game.battle._refresh_header()
+	Game.battle.msg_label.text = " 吕布中毒了！剩余 3 回合。"
+	Game.battle._grid(["战斗", "队伍", "道具", "撤退"], 2, Vector2(162, 6), Vector2(76, 20), false)
+	await get_tree().create_timer(0.25).timeout
 	await RenderingServer.frame_post_draw
 	_save("06_poison_battle.png")
+	Game.battle._clear_cmd()
 
 	# 第二章地图与触屏避让。
 	Game.new_game()

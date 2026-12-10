@@ -13,6 +13,9 @@ func _ready() -> void:
 	add_child(Game.battle)
 	await get_tree().process_frame
 	Game.ui.fade_rect.color = Color(0, 0, 0, 1)
+	await Game.ui.fade_to(0.0, 0.3)
+	# RPG 主流程：标题 -> 走格子探索 -> 对话 / 遇敌 -> 回合战斗。
+	# 治政、粮道、章节门控、演义关继续作为叠加层留在世界与战斗里。
 	to_title()
 
 
@@ -47,7 +50,7 @@ func _build_title() -> void:
 	grass.position = Vector2(0, 150)
 	grass.size = Vector2(320, 30)
 	root.add_child(grass)
-	var title := UI.make_label("桃园结义", Vector2(0, 14), 34, Color(1.0, 0.88, 0.45))
+	var title := UI.make_label("三国结义", Vector2(0, 14), 34, Color(1.0, 0.88, 0.45))
 	title.size = Vector2(320, 44)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color", Color(0.25, 0.08, 0.05))
@@ -73,7 +76,7 @@ func _build_title() -> void:
 		s.scale = Vector2(2, 2)
 		s.position = Vector2(xs[i] + 8, 156)
 		root.add_child(s)
-	var hint := UI.make_label("方向键/WASD 移动  Z/Enter/空格 确认  X/Esc 取消  M 菜单  Q/E 快翻", Vector2(0, 166), 10, Color(0.1, 0.12, 0.1))
+	var hint := UI.make_label("方向键/WASD 移动　Z/空格 确认　X 取消　M 菜单", Vector2(0, 166), 9, Color(0.1, 0.12, 0.1))
 	hint.size = Vector2(320, 14)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(hint)
@@ -95,6 +98,9 @@ func to_title() -> void:
 	Game.busy = true
 	_build_title()
 	await Game.ui.fade_to(0.0, 0.4)
+	var skip_privacy: bool = OS.get_cmdline_user_args().has("--skip-privacy")
+	if not skip_privacy and not _privacy_accepted():
+		await _show_compliance()
 	while true:
 		var pick: int = await Game.ui.choose(["新游戏", "继续", "退出"], -2, Vector2(122, 84))
 		if pick == 0:
@@ -108,6 +114,30 @@ func to_title() -> void:
 		else:
 			get_tree().quit()
 			return
+
+
+# ------------------------------------------------------------ 隐私与适龄提示
+const PRIVACY_FLAG := "user://privacy_accepted_v1.txt"
+
+
+func _privacy_accepted() -> bool:
+	return FileAccess.file_exists(PRIVACY_FLAG)
+
+
+func _mark_privacy_accepted() -> void:
+	var f := FileAccess.open(PRIVACY_FLAG, FileAccess.WRITE)
+	if f != null:
+		f.store_string("1")
+		f.close()
+
+
+func _show_compliance() -> void:
+	await Game.ui.say([
+		"隐私政策与适龄提示\n《三国结义》是单机离线游戏，不联网，不收集或上传个人信息，不含内购。",
+		"适龄提示：12+。未成年人请在监护人指导下游戏，单次连续游玩不宜超过 60 分钟，注意休息。",
+		"点击继续即表示你已阅读并同意本隐私政策与健康提示。",
+	])
+	_mark_privacy_accepted()
 
 
 func _enter_world() -> void:
@@ -142,7 +172,7 @@ func play_ending() -> void:
 	Game.busy = true
 	Game.set_flag("cleared")
 	Game.save_game()
-	await _show_final_screen("ending", "—— 桃园结义 · 完 ——")
+	await _show_final_screen("ending", "—— 三国结义 · 完 ——")
 	# 第一章不再自动跳章：回到大营，运粮两趟后自己开铁门进第二章。
 	Game.busy = true
 	await Game.ui.fade_to(1.0, 0.4)
@@ -158,7 +188,7 @@ func play_chapter2_ending() -> void:
 	Game.busy = true
 	Game.set_flag("all_clear")
 	Game.save_game()
-	await _show_final_screen("chapter2_ending", "—— 桃园结义 · 第二章 完 ——")
+	await _show_final_screen("chapter2_ending", "—— 三国结义 · 第二章 完 ——")
 	to_title()
 
 

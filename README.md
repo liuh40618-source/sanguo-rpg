@@ -1,141 +1,127 @@
-# 桃园结义 · 黄巾之乱 / 讨伐董卓（Godot 4.3+）
+# 三国结义 · 像素三国 RPG（Godot 4.3+）
 
-GBA 像素风回合制 RPG，两章完整闭环：
-新游戏 → 村长委托 → 招募张飞/关羽 → 桃园结义 → 黄巾野 → 程远志 → 黄巾大营 → 张角 → 第二章 → 盟军大营 → 吕布 → 结局 → 回标题。
+一款以《三国演义》为题材的像素风 **RPG 为主 + 治政经营叠加** 小游戏。你将扮演刘备，在桃园与关羽、张飞结义，走格子探索村庄、田野、黄巾大营与盟军营地，和 NPC 对话、招募同伴、随机遇敌，并在玩家可操作的回合战斗中使用技能、道具、换人与撤退。
 
-## 运行
-1. 用 Godot 4.3 或更新版本打开本文件夹（project.godot）。**第一次打开请等待资源导入完成**（右下角进度条）。
-2. 按 F5 运行。内部分辨率 320x180，窗口 1280x720（整数缩放）。
+战斗之外还要治政：开垦农田、征兵、赈济、修墙、押运粮道。第一章通关后运粮两趟，才能打开黄巾大营中央的关东门进入第二章。虎牢关、官渡、赤壁三场演义关，则用士气、粮草、军师关系与计谋复刻三国名场面。
 
 ## 截图
-19 张真渲染截图在 `docs/screenshots/`，覆盖标题、探索、战斗、治政、粮道、剧情、关东门与演义关。
 
-| 标题 | 桃园村 | 普通战斗 |
+| 村庄探索 | 桃园结义 | 普通战斗 |
 |---|---|---|
-| ![标题](docs/screenshots/01_title.png) | ![桃园村](docs/screenshots/02_village.png) | ![普通战斗](docs/screenshots/03_battle.png) |
+| ![村庄探索](docs/screenshots/02_village.png) | ![桃园结义](docs/screenshots/07_guide.png) | ![普通战斗](docs/screenshots/03_battle.png) |
 
-| 治政面板 | 粮道护送 | 关东门 |
+| 演义关战斗 | 治政面板 | 粮道护送 |
 |---|---|---|
-| ![治政](docs/screenshots/14_econ_panel.png) | ![粮道](docs/screenshots/15_convoy_panel.png) | ![关东门](docs/screenshots/18_chapter_gate.png) |
+| ![演义关战斗](docs/screenshots/33_guandu_battle.png) | ![治政面板](docs/screenshots/14_econ_panel.png) | ![粮道护送](docs/screenshots/15_convoy_panel.png) |
 
-| 虎牢关指令 | 演义关选择 | 赤壁计谋 |
-|---|---|---|
-| ![虎牢关](docs/screenshots/29_romance_command.png) | ![选关](docs/screenshots/32_stage_select.png) | ![赤壁计谋](docs/screenshots/35_chibi_tactic.png) |
+更多真渲染截图在 `docs/screenshots/`。
 
 ## 安装 APK
-现成的 v1.7.0 安装包在 [`releases/sanguo-rpg-v1.7.0.apk`](releases/sanguo-rpg-v1.7.0.apk)，版本信息与 SHA-256 见 [`releases/README.md`](releases/README.md)。Android 7.0 起可安装，支持 arm64-v8a 与 armeabi-v7a。
 
-## 导出 APK
-`export_presets.cfg` 已配置 Android 预设（包名 `com.workbuddy.sanguo`，双 ABI，minSdk 24），但**不含签名 keystore 与密码**。本地导出前先在 Godot 的导出预设里填入自己的 keystore 路径、别名与密码，或使用调试导出。APK 与 `.keystore` 均被 `.gitignore` 排除，不要提交。
+现成的 v2.1.0 安装包在 [`releases/sanguo-rpg-v2.1.0.apk`](releases/sanguo-rpg-v2.1.0.apk)，版本信息与 SHA-256 见 [`releases/README.md`](releases/README.md)。Android 7.0 起可安装，支持 arm64-v8a 与 armeabi-v7a。
+
+## 运行
+
+1. 用 Godot 4.3 或更新版本打开本文件夹（`project.godot`）。第一次打开请等待资源导入完成。
+2. 运行 `res://scenes/main.tscn`。内部分辨率 320x180，窗口 1280x720（整数缩放）。
 
 ## 操作
-方向键/WASD 移动；Z/Enter/空格/J 确认、对话、调查；X/Esc/Backspace/K 取消；M/Tab 打开菜单（队伍、道具、演义关、治政、存档、回标题）；Q/E 在长列表中快速翻页；菜单里长按方向键会先停顿一下再连续滚动。
 
-移动端：左侧十字键移动，右上 A 确认/B 取消。控件采用**固定布局**：方向键 24×24、A/B 键 28×28，按钮之间统一留 4px 间隔；探索、对话、战斗之间不会切换位置、大小或透明度。十字键位于 y=44..124，避开顶部状态栏与底部对话框。点空白处也可确认，双指点击取消。控件只在触屏设备显示；桌面调试可加 `-- --force-touch` 强制显示。
+- 方向键 / WASD 移动，Z / Enter / 空格 / J 确认，X / Esc / Backspace / K 取消。
+- M / Tab 打开暂停菜单（队伍、背包、治政、演义关、存档、回到标题）。
+- Q / E 快速翻页；移动端使用固定位置的十字键与 A/B 键。
+- 桌面调试触屏可加 `-- --force-touch`；验证/截图可加 `-- --skip-privacy` 跳过首次隐私提示。
 
-## 玩法要点
-- 兵种相克：步 > 骑 > 弓 > 步（×1.5 / ×0.67）；谋略与无属性不克制。同兵种技能有 ×1.2 加成。
-- 战斗指令：战斗（4 个技能，有次数）、队伍（换人）、道具（浊酒/还魂符/兵粮）、撤退（仅野外）。第二章吕布战切换为演义样板指令：挑战 / 计谋 / 鼓舞 / 合围（或暂退），见下文。
-- 深色草丛会遇敌；哨兵看见你会冲过来；篝火恢复全队并存档；换地图自动存档。
-- 全灭：损失两成金币，回桃园村满血复活。
-- 第二章：击败张角后回大营运粮两趟、开关东门才进入盟军大营；盟军大营的 NPC、宝箱、营门同样具备阻挡与交互。
-- 状态异常：毒矢、火计会施加中毒，每回合末损失最大体力的 1/10，持续 3 回合；换人或战斗结束会清除。战斗 HUD 和队伍状态面板都会显示 `[毒]`。
-- 引导：左上角显示当前目标；集齐张飞、关羽后，桃园石台上方出现 `▼ 结义石台` 标记。村长会给出准确路线（村南桃园、地图左下）。
+## 核心循环
 
-## 治政（经营层）
-探索与战斗之上叠了一层「经营桃园村」的循环，让粮草与民心真正成为行军打仗的约束。
+1. **探索**：走格子地图，NPC 对话、宝箱、路牌与一次性剧情点。
+2. **结义与招募**：桃园石台完成结义，关羽、张飞加入队伍。
+3. **战斗**：随机遇敌、剧情战、守关战与演义关；玩家逐回合选择技能、道具、换人或撤退。
+4. **治政**：农田、征兵、赈济、城墙与四季结算；粮草、民心、兵力互相牵制。
+5. **粮道**：发车、护送、途中被劫、护粮战、运达清点；两趟运粮是开东门的前置。
+6. **章节门控**：第一章通关回大营，运粮两趟后自己打开关东门，进入第二章盟军大营。
+7. **演义关**：虎牢关、官渡、赤壁，士气、粮草、兵力、军师关系与计谋共同决定战果。
 
-- **三个资源**：粮草（养兵与出征消耗）、民心（0–100，影响产出、征兵上限与兵变风险）、兵力（出征的可战之兵）。
-- **四季推进**：每走 90 步结算一季。农田按等级产粮，集市按民心收税；养兵每季消耗粮草。粮草见底会掉民心，入冬额外耗粮。
-- **五项决策**（菜单 →「治政」，或找村长过问政务）：
-  - 开垦农田　Lv1→Lv5，产粮 18→98，同时提高征兵上限 60→320
-  - 征兵 10 人　12 金/人，略微降低民心
-  - 赈济民心　40 金，民心 +12
-  - 修筑城墙　Lv1→Lv3，降低兵变概率与战败损兵
-  - 结束本季　立即结算一次产出
-- **联动战斗**：战胜民心 +8 上下，战败按城墙等级折兵并掉民心。民心低于 25 时每季有兵变风险。
-- **出征门槛**：粮草 ≥20 且兵力 ≥10 才能远行（`Econ.can_march()`）。
-- 左上角资源栏（金 / 粮 / 兵）**只在打开菜单或商店时出现**，平时不占画面；任务提示常驻，打开菜单时自动下移避让。
-- 数值与规则集中在 `scripts/econ.gd`，改一处即可调平衡；`tools/econ_verify.gd` 覆盖 25 项断言。
+## 战斗界面
 
-## 粮道（运粮护送）
-经营层和探索层真正串起来的一条线：村西的粮道是前线唯一的补给线，粮车在途中随时可能被黄巾劫掠。
+v2.1.0 重做了战斗 HUD，普通遭遇战与演义战共用一套视觉语言：
 
-- **发车**（菜单 →「治政」→「粮道」）：发车先垫付 15 粮，装 40 粮上路，全程 60 步（约 2/3 季）。
-- **护送兵力**：可选 0–5 人，每 10 金。每名护送兵把每步被劫概率从 16% 压低 3%（满护送 2%）。
-- **推进**：粮车随玩家行走逐步前进，任务栏显示「粮车行进 N%　余粮 X」；进度越深入黄巾腹地，风险越高。
-- **被劫**：触发护粮战（黄巾贼 + 黄巾弓手）。胜则夺回 12 粮、民心 +5；败则粮草大损、民心 -5。
-- **运达与清点**：走到终点自动入仓并提示，回村在治政里清点，护送兵归队、可再发下一趟。
-- 被劫会持续扣民心（-3），粮车被掠空则本趟作废。
-- **闭环目标**：运满 **2 趟**即满足出关军令，触发一次性剧情、获得 300 金，并解锁黄巾大营的关东门。
-- **粮道剧情线**：发车按护送人数分三档对白；途中在 12/30/48 步触发三段剧情，第一趟（出村/山路/前线在望）与第二趟（再上路/伏击/最后一段）台词不同；被劫有交锋与胜败两套对白；运达与清点各有专属对话。剧情由旗标与 `convoy_beat` 计数去重，不重复播放。
-- 规则在 `scripts/econ.gd`（`can_dispatch` / `dispatch` / `advance_convoy` / `settle_raid` / `settle_convoy` / `raid_risk` / `convoy_goal_done` / `can_open_gate`），
-  世界层挂接在 `scripts/world.gd` 的 `_after_step()` 与 `_convoy_raid()`；
-  `tools/econ_verify.gd` 覆盖 11 项粮道断言，`tools/convoy_run.gd` 做真实世界实跑验证。
+- 暮色战场：三段天幕、远山剪影、草地、站台与双方立绘。
+- 敌我战报卡：姓名、等级、兵种、状态、体力数值与血条；我方额外显示经验条。
+- 指令卡：战斗 / 队伍 / 道具 / 撤退，或演义战的挑战 / 计谋 / 鼓舞 / 合围；金色描边标出当前选项。
+- 战报栏：左侧显示回合、关卡名与战斗消息；技能/计谋详情也在这里展开。
+- 演义战状态：我军/敌军士气双条、粮草、兵力、决战就绪状态与军师关系。
+- 回合显示：普通战与演义战都会在战报栏顶部显示当前回合。
 
-## 演义样板战（三英战吕布）
-为避免「收集武将 = 抓宠物」与三国题材错位，第二章吕布战改成一个演义原型：**虎牢关三英战吕布**。
-普通野战与哨兵战仍沿用原有回合制骨架，只有盟军大营的吕布（`mode: "romance"`）进入这套规则。
+## 治政与粮道
 
-- **士气**：我军初始士气 = `35 + 兵力/6`（上限 80），吕布军初始 85。伤害按士气缩放（0.7–1.2 倍）；吕布军士气归零即拨马退走，我军士气归零即溃散。
-- **指令**：
-  - 挑战：用武将技能单挑，命中后我军士气 +6、吕布军 -8。
-  - 计谋：火攻（8 粮，体力 -1/8、士气 -18）、离间（6 粮，吕布攻击 -2、士气 -22）、疑兵（5 粮，我军 +20、吕布军 -12）。
-  - 鼓舞：6 粮，我军士气 +18、出战武将回复 1/8 体力。
-  - 合围：刘关张三人全部出阵且撑过 3 回合后解锁，吕布军体力 -1/3、士气 -35，是本关高潮。
-  - 暂退：合围未成时可撤退，避免卡死。
-- **粮草影响兵力**：计谋与鼓舞直接扣 `Game.econ.food`；兵力通过初始士气影响每一击的伤害；胜败用 `Econ.settle_romance()` 结算缴粮/折兵。
-- **剧情**：开场诸侯按兵不动与三英应战、三条计谋各自过场、合围对白、吕布败退结束，均有专属文本。
-- 数值集中在 `scripts/econ.gd`（`romance_start` / `spend_supply` / `settle_romance`），战斗分支在 `scripts/battle.gd`，入口与结算在 `scripts/world.gd`。
-- 验证：`tools/romance_verify.gd` 覆盖文本、士气曲线、扣粮拦截、胜败结算、地图入口、合围条件，并真跑「火攻 → 合围 → 士气崩溃判胜」；`tools/romance_capture.gd` 输出真渲染截图。
+资源与规则集中在 `scripts/econ.gd`：
 
-## 演义关（官渡 / 赤壁）
-样板关跑通后，把同一套内核扩成三关，入口在暂停菜单「演义关」。三关共用士气、粮草、指令与决战框架，但军师和计谋完全不同：
+- 农田 Lv1–Lv5 决定每季产粮与征兵上限。
+- 养兵每季消耗粮草；粮草见底会掉民心；民心过低会有兵变风险。
+- 粮车发车垫付 15 粮、装载 40 粮，可派 0–5 人护送，每名护送兵降低约 3% 被劫概率。
+- 粮道途中分三段剧情；被劫会进入护粮战，胜则夺粮加民心，败则大损。
+- 运达后回村清点，累计 `convoy_done`；两趟后可开东门。
+- 军师关系 0–100，随存档保存，直接放大演义关计谋效果。
 
-- **虎牢关**：三英战吕布。军师为空，计谋为火攻 / 离间 / 疑兵，三人三回合解锁「合围」。
-- **官渡**：曹操。军师**许攸**，计谋为夜袭乌巢 / 许攸来投 / 火攻；两人两回合解锁「决战」。
-- **赤壁**：曹操。军师**诸葛亮**，计谋为借东风 / 火烧连环 / 连环计；两人两回合解锁「总攻」。
-- **军师关系**：0–100，随存档保存。计谋效果按关系值放大（0→1.0 倍，100→1.5 倍），每关胜利提升对应军师关系。关系值显示在战场粮兵条上。
-- 关卡配置与计谋表在 `scripts/db.gd` 的 `ROMANCE_STAGES` / `ROMANCE_TACTICS` / `ADVISORS`；战斗按 `opts.stage` 载入，暂停菜单入口在 `scripts/ui.gd` 的 `_romance_stages()`。
-- 验证：`tools/romance_stages_verify.gd` 检查三关配置、文本、军师关系存档、计谋加成与决战解锁；截图见 `docs/screenshots/32_stage_select.png` ~ `35_chibi_tactic.png`。
+## 章节与结局
 
-## 地图与章节
-- 四张地图全面扩大：桃园村 40×30、黄巾野 52×40、黄巾大营 36×30、盟军大营 40×30（原为 28×20 / 36×26 / 24×20 / 26×18）。
-  新增东侧粮道、东南山道、流民营、辎重营、诸侯营等区域，扩充 NPC、宝箱、矿脉与剧情点；所有传送点已下移到新边界。
-- **第一章不再自动跳章**：击败张角后播放结局，随后回到黄巾大营。
-  大营中央（张角原位置往南几步）立着一扇关东门，需同时满足「张角已诛」与「运粮 2 趟」才能开启；
-  条件不足时守门老卒会明确提示还差几趟。开门后自动切到盟军大营进入第二章。
-- 剧情扩展：7 个一次性剧情点（流民、粮官、废弃营寨、太平道祭坛、辎重营、诸侯帐外等），旗标去重，
-  废弃营寨附 60 金与兵粮×2 奖励；村长与粮官会提示出关军令与粮道走法。
-- 验证：`tools/gate_verify.gd` 检查地图尺寸、门实体、剧情点文本、开门四分支与旧存档兼容；
-  `tools/gate_run.gd` 用自动确认键真实走完「开门 → 切到盟军大营 → 吕布生成」全链路。
+- 第一章：桃园结义 → 村庄周边 → 黄巾营地 → 张角。
+- 第一章通关不自动跳章：回到大营，完成两趟粮道，打开关东门。
+- 第二章：盟军大营 → 虎牢关/官渡/赤壁演义关 → 第二章结局。
 
-## 想自己改
-- `scripts/db.gd`：武将、技能、敌人、道具、剧情文本、升级曲线。
-- `tools/gen_maps.py`：地图（ASCII 图例写在文件开头）、NPC、宝箱、传送点、遇敌表。改完运行 `python3 tools/gen_maps.py --preview` 会重新生成 `scripts/maps.gd`，检查可达性并输出预览图。
-- `tools/build_assets.py`：从三个素材包重新生成 `assets/`（房屋由屋顶+墙+门拼成）。
-- `tools/make_font.py`：把思源黑体裁剪成只含游戏用字的 `assets/fonts/game.otf`；**新增中文文本后需要重新运行**，否则新字会缺字。扫描范围含 `scripts/`、`tools/`、`scenes/`，验证脚本里的提示文案也不会漏字。
-- `tools/sim_balance.py`：粗略的数值平衡模拟。
-- `tools/touch_verify.gd`：移动端触屏输入、固定布局不跳位、A/B 动作、四方向移动与建筑碰撞验证。
-- `tools/story_verify.gd`：第二章地图、Boss 入口、中毒结算验证。
-- `tools/fetch_nikoichu.py`：从镜像站取回 Nikoichu CC0 图标到 `assets/nikoichu/`（已缓存 `_slugs.json`，重跑只补缺失文件）。
-- `tools/map_skill_icons.py`：按技能语义把图标映射进 `db.gd` 的 `SKILL_ICONS`，新增技能后重跑一次即可。
-- `scripts/icons.gd`：图标加载与缓存，缺图时返回 null，不会让界面崩溃。
-- `scripts/econ.gd`：治政（经营层）全部数值与规则，独立成类便于调平衡。
-- `tools/econ_verify.gd`：治政 25 项断言（产出、民心、征兵上限、四季循环、断粮、出征门槛、战损、存档往返 + 粮道 11 项）。
-- `tools/convoy_run.gd`：粮道真实世界实跑验证（发车 → 行走推进 → 世界层挂接 → 护粮战结算）。
-- `tools/convoy_capture.gd`：粮道界面真实渲染截图（治政面板 / 途中 HUD / 运达提示）。
-- `tools/make_gate.py`：生成关东门像素素材 `assets/props/chapter_gate.png`（32×32，改门样式后重跑）。
-- `tools/gate_verify.gd` / `tools/gate_run.gd`：门控静态断言与真实开门链路验证。
-- `tools/chapter_capture.gd`：关东门、扩大后的四张地图与剧情对话的真实渲染截图。
-- `tools/convoy_story_run.gd`：粮道剧情链路验证（发车 → 三段途中 → 被劫胜败 → 运达清点）。
-- `tools/convoy_story_capture.gd`：粮道剧情真实渲染截图（发车 / 途中 / 被劫 / 运达）。
-- `tools/romance_verify.gd` / `tools/romance_capture.gd`：虎牢关样板战验证与真渲染截图（指令 / 计谋 / 合围）。
-- `tools/romance_stages_verify.gd` / `tools/romance_stages_capture.gd`：官渡、赤壁与军师关系验证及截图（选关 / 官渡 / 赤壁 / 计谋）。
+## 隐私与适龄
 
-## 素材与授权
-美术来自你提供的 Pixel Crawler Free Pack、RPG Icons Free Sample、SuperRetroWorld Character Pack，请遵守各自的授权条款（通常不允许单独再分发素材本身）。字体为 Noto Sans CJK SC（SIL OFL 1.1）的裁剪子集。
+首次启动显示隐私政策、适龄提示 12+ 与未成年人健康提示，确认后写入 `user://privacy_accepted_v1.txt`。游戏为纯离线单机：不联网、无账号、无内购、无广告与支付 SDK。
 
-技能图标使用 **Nikoichu 1-bit Pixel Icons**（<https://nikoichu.itch.io/pixel-icons>），授权为 **CC0 1.0 Universal**：可商用、可修改、无需署名。本项目仍在此致谢作者。素材以 16×16 原图形式存放于 `assets/nikoichu/`，由 `tools/fetch_nikoichu.py` 取回、`tools/map_skill_icons.py` 生成 `db.gd` 中的 `SKILL_ICONS` 映射。技能图标仅用于战斗技能菜单与队伍状态面板，道具图标保持原有 32×32 彩色素材不变。
+## 主要文件
 
-矿石、宝石与花草装饰来自 **Sunnyside World**（<https://danieldiggle.itch.io/sunnyside>，作者 Daniel Diggle），授权为 **CC0 1.0 Universal**。仅取用图集中的独立物件（矿石、宝石、花草、罐子、小箱），**不使用其地形图层与角色**：地面仍为 Pixel Crawler 图块，角色仍为 SuperRetroWorld 的 16×20 四方向表。已裁切并居中到 32×32 后存入 `assets/props/`，文件名统一 `sunnyside_` 前缀便于溯源，用于黄巾野与黄巾大营的矿脉装饰。
+- `scripts/main.gd`：入口，标题 → 世界 → 结局 → 回标题；隐私提示。
+- `scripts/world.gd`：走格子探索、NPC、遇敌、剧情点、粮车推进与章节门控。
+- `scripts/battle.gd`：回合制战斗与新版战斗 HUD；演义关分支。
+- `scripts/econ.gd`：治政、四季、粮道、章节门控与演义结算数值。
+- `scripts/game.gd`：全局状态、队伍、背包、旗标、军师关系与存档。
+- `scripts/ui.gd`：对话框、菜单、商店、治政/粮道面板与基础 UI 组件。
+- `scripts/touch_controls.gd`：移动端固定十字键 + A/B 按键。
+- `scripts/db.gd`：武将、敌人、技能、道具、剧情文本与演义关配置。
+- `tools/`：验证、真渲染截图、TapTap 物料与字体裁剪脚本。
+
+## 验证
+
+核心回归（全部 PASS 才算通过）：
+
+```bash
+godot --headless --path . tools/econ_verify_scene.tscn
+godot --headless --path . tools/story_verify_scene.tscn
+godot --headless --path . tools/collision_verify_scene.tscn
+godot --headless --path . tools/keyboard_verify_scene.tscn
+godot --headless --path . tools/icon_verify_scene.tscn
+godot --headless --path . tools/convoy_run_scene.tscn
+godot --headless --path . tools/convoy_story_run_scene.tscn
+godot --headless --path . tools/gate_verify_scene.tscn
+godot --headless --path . tools/gate_run_scene.tscn
+godot --headless --path . tools/romance_verify_scene.tscn
+godot --headless --path . tools/romance_stages_verify_scene.tscn
+godot --headless --path . tools/battle_ui_verify_scene.tscn
+godot --headless --path . tools/touch_verify_scene.tscn -- --force-touch
+```
+
+真渲染截图（不能加 `--headless`）：
+
+```bash
+godot --path . tools/capture_scene.tscn
+godot --path . tools/romance_capture_scene.tscn
+godot --path . tools/romance_stages_capture_scene.tscn
+```
+
+字体新增中文后必须重跑：
+
+```bash
+D:/Python/Python1/py/python.exe tools/make_font.py C:/Windows/Fonts/msyh.ttc
+```
+
+## 版本
+
+- v2.1.0 / versionCode 31：恢复 RPG 主流程，重做战斗界面；治政、粮道、章节门控与演义关保留为叠加层。
+- 包名：`com.liuh40618.taoyuanjieyi`
+- Android：minSdk 24（Android 7.0），targetSdk 35，双 ABI（arm64-v8a / armeabi-v7a）。

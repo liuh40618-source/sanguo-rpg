@@ -27,6 +27,8 @@ var ui_theme: Theme = null
 var econ: Dictionary = {}
 # 军师关系：0-100，演义关的计谋效果随关系值提升，战后累积。
 var advisors: Dictionary = {}
+# 纯经营策略模式进度（阶段、战役、疆域）。
+var strategy: Dictionary = {}
 
 const NAV_DELAY := 0.26
 const NAV_INTERVAL := 0.075
@@ -39,6 +41,7 @@ func _ready() -> void:
 	_setup_theme()
 	econ = Econ.make()
 	advisors = {}
+	strategy = {}
 
 
 func _process(delta: float) -> void:
@@ -130,6 +133,7 @@ func new_game() -> void:
 	flags = {}
 	econ = Econ.make()
 	advisors = {}
+	strategy = {}
 	map_id = "village"
 	px = 13
 	py = 9
@@ -146,7 +150,7 @@ func save_game() -> bool:
 	var data := {
 		"party": party, "inventory": inventory, "gold": gold, "flags": flags,
 		"map_id": map_id, "px": px, "py": py, "pdir": pdir, "steps": steps, "play_time": play_time,
-		"econ": econ, "advisors": advisors,
+		"econ": econ, "advisors": advisors, "strategy": strategy,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -187,6 +191,9 @@ func load_game() -> bool:
 	advisors = d.get("advisors", {})
 	for k in advisors.keys():
 		advisors[k] = clampi(int(advisors[k]), 0, 100)
+	strategy = d.get("strategy", {})
+	if typeof(strategy) != TYPE_DICTIONARY:
+		strategy = {}
 	if party.is_empty():
 		return false
 	return true

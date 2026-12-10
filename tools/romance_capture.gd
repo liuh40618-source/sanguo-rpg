@@ -42,15 +42,17 @@ func _ready() -> void:
 	battle.ally_morale = int(start["morale"])
 	battle.foe_morale = 85
 	battle.siege_ready = false
+	battle.battle_round = 0
 	battle.root.visible = true
 	battle._show_enemy(foe)
 	battle._show_player(Game.party[0])
 	battle._refresh_boxes(false)
 	battle._refresh_romance()
+	battle._refresh_header()
 	battle.msg_label.visible = true
-	battle.msg_label.text = "刘备 要怎么做？"
+	battle.msg_label.text = " 刘备 要怎么做？"
 	battle._clear_cmd()
-	battle._grid(["挑战", "计谋", "鼓舞", "暂退"], 2, Vector2(178, 8), Vector2(66, 18), false)
+	battle._grid(["挑战", "计谋", "鼓舞", "暂退"], 2, Vector2(162, 6), Vector2(76, 20), false)
 	await get_tree().create_timer(0.4).timeout
 	await RenderingServer.frame_post_draw
 	_save("29_romance_command.png")
@@ -64,6 +66,10 @@ func _ready() -> void:
 
 	# 合围剧情：回到盟军大营地图播放对白。
 	battle._clear_cmd()
+	for c in battle.cmd_box.get_parent().get_children():
+		if c is Label and c != battle.msg_label and c != battle.battle_header:
+			c.queue_free()
+	battle.battle_header.visible = true
 	battle.root.visible = false
 	battle.romance = false
 	for lab in battle.romance_labels.values():

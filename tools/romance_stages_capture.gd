@@ -42,16 +42,16 @@ func _ready() -> void:
 
 	# 2) 官渡：许攸关系 12，指令与军师关系同屏。
 	_setup_battle("guandu", "boss_cao", 14)
-	Game.battle._grid(["挑战", "计谋", "鼓舞", "决战"], 2, Vector2(178, 8), Vector2(66, 18), false)
+	Game.battle._grid(["挑战", "计谋", "鼓舞", "决战"], 2, Vector2(162, 6), Vector2(76, 20), false)
 	await get_tree().create_timer(0.4).timeout
 	await RenderingServer.frame_post_draw
 	_save("33_guandu_battle.png")
 
 	# 3) 赤壁：诸葛亮关系 45，计谋面板显示三条吴蜀计。
 	_setup_battle("chibi", "boss_cao", 18)
-	Game.battle.msg_label.text = "刘备 要怎么做？"
+	Game.battle.msg_label.text = " 刘备 要怎么做？"
 	Game.battle._clear_cmd()
-	Game.battle._grid(["挑战", "计谋", "鼓舞", "总攻"], 2, Vector2(178, 8), Vector2(66, 18), false)
+	Game.battle._grid(["挑战", "计谋", "鼓舞", "总攻"], 2, Vector2(162, 6), Vector2(76, 20), false)
 	await get_tree().create_timer(0.3).timeout
 	await RenderingServer.frame_post_draw
 	_save("34_chibi_battle.png")
@@ -60,6 +60,19 @@ func _ready() -> void:
 	await get_tree().create_timer(0.35).timeout
 	await RenderingServer.frame_post_draw
 	_save("35_chibi_tactic.png")
+	# 计谋截图是直接调用协程截的，清掉残留详情标签后再进普通战。
+	Game.battle._clear_cmd()
+	for c in Game.battle.cmd_box.get_parent().get_children():
+		if c is Label and c != Game.battle.msg_label and c != Game.battle.battle_header:
+			c.queue_free()
+	Game.battle.battle_header.visible = true
+
+	# 4) 普通野战：确认新版战斗 HUD 在非演义战下同样成立。
+	_setup_normal_battle()
+	Game.battle._grid(["战斗", "队伍", "道具", "撤退"], 2, Vector2(162, 6), Vector2(76, 20), false)
+	await get_tree().create_timer(0.35).timeout
+	await RenderingServer.frame_post_draw
+	_save("36_normal_battle.png")
 
 	Game.battle._clear_cmd()
 	Game.battle.root.visible = false
@@ -89,8 +102,30 @@ func _setup_battle(stage_id: String, foe_id: String, level: int) -> void:
 	battle._show_player(Game.party[0])
 	battle._refresh_boxes(false)
 	battle._refresh_romance()
+	battle._refresh_header()
 	battle.msg_label.visible = true
-	battle.msg_label.text = "刘备 要怎么做？"
+	battle.msg_label.text = " 刘备 要怎么做？"
+
+
+func _setup_normal_battle() -> void:
+	var battle: Battle = Game.battle
+	var foe: Dictionary = DB.make_unit("yt_soldier", 4, false)
+	battle.enemies = [foe]
+	battle.e_i = 0
+	battle.p_i = 0
+	battle.participated = {0: true}
+	battle.opts = {"title": "黄巾贼", "wild": true}
+	battle.romance = false
+	battle.battle_round = 0
+	battle.root.visible = true
+	for lab in battle.romance_labels.values():
+		lab.visible = false
+	battle._show_enemy(foe)
+	battle._show_player(Game.party[0])
+	battle._refresh_boxes(false)
+	battle._refresh_header()
+	battle.msg_label.visible = true
+	battle.msg_label.text = " 野外遭遇了 黄巾贼！"
 
 
 func _remove_title_panel() -> void:

@@ -491,7 +491,7 @@ func _govern_panel() -> int:
 		maxlen = maxi(maxlen, str(o).length())
 	var w: float = maxf(maxlen * 12 + 34, 208)
 	# 下移到 y=28，避免与菜单期间显示的资源栏（y=6..26）重叠。
-	var h: float = n * 16 + 40
+	var h: float = n * 15 + 44
 	var panel := make_panel(Vector2(14, 28), Vector2(w, h))
 	root.add_child(panel)
 
@@ -512,7 +512,7 @@ func _govern_panel() -> int:
 		var col := COL_TEXT
 		if i == 0 and not Econ.can_upgrade_farm(e):
 			col = COL_DIM
-		panel.add_child(make_label(str(opts[i]), Vector2(18, 39 + i * 16), 12, col))
+		panel.add_child(make_label(str(opts[i]), Vector2(18, 39 + i * 15), 12, col))
 
 	var idx := 0
 	cursor.position.y = 41.0
@@ -538,7 +538,7 @@ func _govern_panel() -> int:
 			idx = n - 1
 			break
 		if moved:
-			cursor.position.y = 41.0 + idx * 16
+			cursor.position.y = 41.0 + idx * 15
 	Game.clear_nav()
 	panel.queue_free()
 	return idx
