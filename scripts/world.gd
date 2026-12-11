@@ -766,6 +766,23 @@ func _story_point(id: String) -> void:
 		return
 	Game.set_flag(id)
 	await Game.ui.say(DB.TEXT[id])
+	# 第一条可追踪因果链：早期救助百姓的选择，会在后续野外章节得到回应。
+	if id == "v_refugee" and Game.history_choice("refugees") == "":
+		var pick: int = await Game.ui.ask("流民已无粮度日。你打算如何做？", ["拿出10金赈济", "保留军资"])
+		if pick == 0 and Game.gold >= 10:
+			Game.gold -= 10
+			Game.record_history_choice("refugees", "relief", {"refugees_helped": true})
+			await Game.ui.say("刘备：先让老弱妇孺吃上一口饭。\n（花费10金，流民记住了这份恩情。）")
+		elif pick == 0:
+			Game.record_history_choice("refugees", "relief_unaffordable")
+			await Game.ui.say("眼下军资不足，刘备只能记下此事，待日后再寻机会。")
+		else:
+			Game.record_history_choice("refugees", "reserve")
+			await Game.ui.say("刘备：前路尚有战事，眼下只能先保留军资。")
+	if id == "f_refugee" and Game.has_history_consequence("refugees_helped"):
+		await Game.ui.say("流民：恩公！我们一直记着你的救命之恩。\n前面有一处遗落的粮袋，请收下，留作行军之用。")
+		Game.add_item("ration", 1)
+		await Game.ui.say("（获得兵粮×1）")
 	if id == "f_camp_ruin":
 		Game.gold += 60
 		Game.add_item("ration", 2)
