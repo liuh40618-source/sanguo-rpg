@@ -7,6 +7,9 @@ var party: Array = []
 var inventory: Dictionary = {}
 var gold: int = 0
 var flags: Dictionary = {}
+# 玩家对历史事件的选择与长期后果；独立于普通剧情旗标，随存档持久化。
+var history_choices: Dictionary = {}
+var history_consequences: Dictionary = {}
 var map_id: String = "village"
 var px: int = 13
 var py: int = 9
@@ -131,6 +134,8 @@ func new_game() -> void:
 	inventory = {"wine": 3}
 	gold = 50
 	flags = {}
+	history_choices = {}
+	history_consequences = {}
 	econ = Econ.make()
 	advisors = {}
 	strategy = {}
@@ -149,6 +154,7 @@ func has_save() -> bool:
 func save_game() -> bool:
 	var data := {
 		"party": party, "inventory": inventory, "gold": gold, "flags": flags,
+		"history_choices": history_choices, "history_consequences": history_consequences,
 		"map_id": map_id, "px": px, "py": py, "pdir": pdir, "steps": steps, "play_time": play_time,
 		"econ": econ, "advisors": advisors, "strategy": strategy,
 	}
@@ -181,6 +187,8 @@ func load_game() -> bool:
 	inventory = d.get("inventory", {})
 	gold = int(d.get("gold", 0))
 	flags = d.get("flags", {})
+	history_choices = d.get("history_choices", {})
+	history_consequences = d.get("history_consequences", {})
 	map_id = String(d.get("map_id", "village"))
 	px = int(d.get("px", 13))
 	py = int(d.get("py", 9))
@@ -231,6 +239,24 @@ func has_flag(k: String) -> bool:
 
 func set_flag(k: String, v: bool = true) -> void:
 	flags[k] = v
+
+
+func record_history_choice(event_id: String, choice_id: String, consequences: Dictionary = {}) -> bool:
+	## 每个历史事件只记录首次选择，避免重复触发时覆盖既有因果。
+	if event_id == "" or choice_id == "" or history_choices.has(event_id):
+		return false
+	history_choices[event_id] = choice_id
+	for key in consequences:
+		history_consequences[String(key)] = consequences[key]
+	return true
+
+
+func history_choice(event_id: String) -> String:
+	return String(history_choices.get(event_id, ""))
+
+
+func has_history_consequence(key: String) -> bool:
+	return bool(history_consequences.get(key, false))
 
 
 func advisor_relation(id: String) -> int:
